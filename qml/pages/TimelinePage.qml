@@ -168,7 +168,8 @@ Page {
             right: parent.right
             top: grid.top
             bottom: grid.bottom
-            topMargin: grid.headerHeight
+            topMargin: Theme.paddingLarge
+            bottomMargin: Theme.paddingLarge
         }
         width: handleSize
         visible: settingsManager.showTimelineScrubber && bucketCount > 5 && timelineModel.selectedCount === 0
@@ -446,6 +447,7 @@ Page {
             immichApi.changeAssetVisibility(selectedIds, "locked")
             timelineModel.clearSelection()
         }
+        onClearSelection: timelineModel.clearSelection()
     }
 
     ScrollToTopButton {
@@ -457,7 +459,7 @@ Page {
     SelectedCountButton {
         selectedCount: timelineModel.selectedCount
         actionBarHeight: selectionActionBar.shown ? selectionActionBar.contentHeight : 0
-        forceHidden: selectionActionBar.activeMenuType !== ""
+        forceHidden: (selectionActionBar.landscape && selectionActionBar.shown) || selectionActionBar.activeMenuType !== ""
         onClearSelection: timelineModel.clearSelection()
     }
 

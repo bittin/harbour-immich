@@ -465,7 +465,11 @@ Page {
                 // Thumbnail strip
                 SilicaListView {
                     id: thumbnailStrip
-                    width: parent.width
+
+                    readonly property real fullContentWidth: count > 0 ? count * Theme.itemSizeMedium + (count - 1) * spacing + leftMargin + rightMargin : 0
+
+                    width: Math.min(parent.width, fullContentWidth)
+                    anchors.horizontalCenter: parent.horizontalCenter
                     height: Theme.itemSizeMedium
                     orientation: ListView.Horizontal
                     clip: true
@@ -525,34 +529,41 @@ Page {
                 }
 
                 // Action bar
-                Row {
+                ActionButtonRow {
                     id: actionRow
                     width: parent.width
 
-                    property int buttonCount: (assets && assets.length > 1 ? 1 : 0) + 2 + (page.memoryId !== "" ? 1 : 0) + (page.motionAvailable ? 1 : 0)
-
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: slideshowRunning ? "image://theme/icon-m-pause" : "image://theme/icon-m-play"
-                        icon.color: Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: slideshowRunning ? "image://theme/icon-m-pause" : "image://theme/icon-m-play"
+                        color: Theme.lightPrimaryColor
+                        text: slideshowRunning
+                            //% "Pause"
+                            ? qsTrId("actionBar.pause")
+                            //% "Play"
+                            : qsTrId("actionBar.play")
                         visible: assets && assets.length > 1
                         onClicked: slideshowRunning = !slideshowRunning
                     }
 
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: page.memoryIsSaved ? "image://theme/icon-m-favorite-selected" : "image://theme/icon-m-favorite"
-                        icon.color: Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: page.memoryIsSaved ? "image://theme/icon-m-favorite-selected" : "image://theme/icon-m-favorite"
+                        color: Theme.lightPrimaryColor
+                        text: page.memoryIsSaved
+                            //% "Unfavorite"
+                            ? qsTrId("actionBar.unfavorite")
+                            //% "Favorite"
+                            : qsTrId("actionBar.favorite")
                         onClicked: {
                             page.memoryIsSaved = !page.memoryIsSaved
                             immichApi.updateMemory(page.memoryId, { "isSaved": page.memoryIsSaved })
                         }
                     }
 
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: "image://theme/icon-m-search"
-                        icon.color: Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: "image://theme/icon-m-search"
+                        color: Theme.lightPrimaryColor
+                        //% "Similar"
+                        text: qsTrId("actionBar.similar")
                         enabled: assets && assets.length > 0 && assets[currentIndex]
                         onClicked: {
                             var asset = assets[currentIndex]
@@ -564,10 +575,12 @@ Page {
                         }
                     }
 
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: "image://theme/icon-m-video"
-                        icon.color: page.motionPlaying ? Theme.highlightColor : Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: "image://theme/icon-m-video"
+                        color: Theme.lightPrimaryColor
+                        active: page.motionPlaying
+                        //% "Motion"
+                        text: qsTrId("actionBar.motion")
                         visible: page.motionAvailable
                         onClicked: {
                             if (!page.motionPlaying) {
@@ -579,10 +592,11 @@ Page {
                     }
 
 
-                    IconButton {
-                        width: parent.width / actionRow.buttonCount
-                        icon.source: "image://theme/icon-m-whereami"
-                        icon.color: Theme.lightPrimaryColor
+                    ActionBarButton {
+                        iconSource: "image://theme/icon-m-whereami"
+                        color: Theme.lightPrimaryColor
+                        //% "Timeline"
+                        text: qsTrId("actionBar.timeline")
                         enabled: assets && assets.length > 0 && assets[currentIndex]
                         onClicked: {
                             var asset = assets[currentIndex]
@@ -594,12 +608,6 @@ Page {
                             }
                         }
                     }
-                }
-
-                // Bottom spacing
-                Item {
-                    width: 1
-                    height: Theme.paddingMedium
                 }
             }
         }
