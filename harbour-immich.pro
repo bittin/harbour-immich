@@ -13,8 +13,28 @@ harbour {
 
 !harbour {
     QT += dbus
-    SOURCES += src/appactivationadaptor.cpp
-    HEADERS += src/appactivationadaptor.h
+    PKGCONFIG += keepalive nemonotifications-qt5
+    SOURCES += src/appactivationadaptor.cpp \
+        src/backupservice.cpp \
+        src/backupservicecontrol.cpp \
+        src/backupnotifier.cpp
+    HEADERS += src/appactivationadaptor.h \
+        src/backupservice.h \
+        src/backupservicecontrol.h \
+        src/backupnotifier.h
+
+    systemd.files = systemd/harbour-immich-backup.service \
+        systemd/harbour-immich-backup.path
+    systemd.path = /usr/lib/systemd/user
+    INSTALLS += systemd
+
+    dbusservice.files = dbus/mezmerize.harbour-immich.service
+    dbusservice.path = /usr/share/dbus-1/services
+    INSTALLS += dbusservice
+
+    DISTFILES += systemd/harbour-immich-backup.service \
+        systemd/harbour-immich-backup.path \
+        dbus/mezmerize.harbour-immich.service
 }
 
 SOURCES += src/harbour-immich.cpp \
@@ -24,6 +44,7 @@ SOURCES += src/harbour-immich.cpp \
     src/localmediaindex.cpp \
     src/backgroundtasks.cpp \
     src/backupdatabase.cpp \
+    src/backuplock.cpp \
     src/backupmanager.cpp \
     src/clientcertmanager.cpp \
     src/devicefoldermodel.cpp \
@@ -41,7 +62,10 @@ SOURCES += src/harbour-immich.cpp \
     src/localthumbnailprovider.cpp \
     src/thumbhashprovider.cpp \
     src/timelinemodel.cpp \
-    src/videocontroller.cpp
+    src/videocontroller.cpp \
+    src/diskcache.cpp \
+    src/resyncscheduler.cpp \
+    src/serverpresencecheck.cpp
 
 HEADERS += \
     src/albumfiltermodel.h \
@@ -50,6 +74,7 @@ HEADERS += \
     src/localmediaindex.h \
     src/backgroundtasks.h \
     src/backupdatabase.h \
+    src/backuplock.h \
     src/backupmanager.h \
     src/clientcertmanager.h \
     src/dateutils.h \
@@ -70,7 +95,10 @@ HEADERS += \
     src/thumbhashprovider.h \
     src/timelinemodel.h \
     src/videocontroller.h \
-    src/networkutils.h
+    src/diskcache.h \
+    src/networkutils.h \
+    src/resyncscheduler.h \
+    src/serverpresencecheck.h
 
 icons.files = \
     icons/cover-icon.png \
@@ -85,6 +113,7 @@ DISTFILES += qml/harbour-immich.qml \
     qml/components/ActionButtonRow.qml \
     qml/components/AlbumFilterBar.qml \
     qml/components/AssetGridItem.qml \
+    qml/components/AssetViewer.qml \
     qml/components/AssetInfoPeek.qml \
     qml/components/EditPersonDialog.qml \
     qml/components/EditSharedLinkDialog.qml \
